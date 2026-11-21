@@ -10,7 +10,7 @@ import {
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-function VegMark({ isVeg }: { isVeg: boolean }) {
+export function VegMark({ isVeg }: { isVeg: boolean }) {
   return (
     <span
       role="img"

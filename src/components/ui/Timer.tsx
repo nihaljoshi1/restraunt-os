@@ -33,6 +33,7 @@ type TimerProps = {
   warnAfterMin?: number;
   lateAfterMin?: number;
   size?: "md" | "lg";
+  offsetMs?: number; // server time minus device time
   className?: string;
 };
 
@@ -41,6 +42,7 @@ export function Timer({
   warnAfterMin = 10,
   lateAfterMin = 20,
   size = "md",
+  offsetMs = 0,
   className,
 }: TimerProps) {
   const [now, setNow] = useState<number | null>(null);
@@ -57,7 +59,9 @@ export function Timer({
 
   const startedAt = new Date(since).getTime();
   const elapsed =
-    now === null ? 0 : Math.max(0, Math.floor((now - startedAt) / 1000));
+    now === null
+      ? 0
+      : Math.max(0, Math.floor((now + offsetMs - startedAt) / 1000));
   const state = getTimerState(elapsed, warnAfterMin, lateAfterMin);
   const Icon = state === "late" ? TriangleAlert : Clock;
 
