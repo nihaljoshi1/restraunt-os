@@ -15,6 +15,7 @@ const ERRORS: Record<string, string> = {
   invalid: "Incorrect email or password.",
   noaccess: "This account does not have staff access.",
   forbidden: "Your account cannot open that page.",
+  toomany: "Too many attempts. Please wait a few minutes and try again.",
 };
 
 async function LoginContent({

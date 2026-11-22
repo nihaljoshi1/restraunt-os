@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { requireStaff } from "@/lib/staff";
@@ -115,6 +116,11 @@ async function KitchenContent() {
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold">Kitchen</h1>
         <div className="flex items-center gap-4 text-sm text-muted">
+          {staff.role === "owner" && (
+            <Link href="/admin/tables" className="underline underline-offset-4">
+              Tables and QR
+            </Link>
+          )}
           <span>
             {staff.fullName} ({staff.role})
           </span>

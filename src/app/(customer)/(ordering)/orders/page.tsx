@@ -10,6 +10,8 @@ import { Card } from "@/components/ui/Card";
 import { AutoRefresh } from "@/components/orders/AutoRefresh";
 import { OrderStepper, type StepperStatus } from "@/components/orders/OrderStepper";
 import { CancelOrderButton } from "@/components/orders/CancelOrderButton";
+import { CallWaiterButton } from "@/components/customer/CallWaiterButton";
+import { RequestBillButton } from "@/components/orders/RequestBillButton";
 
 export const metadata: Metadata = {
   title: "Your orders",
@@ -97,6 +99,10 @@ async function OrdersContent() {
   }
 
   const orders = (data ?? []) as OrderRow[];
+  const inProgress = orders.some((o) =>
+    ["placed", "accepted", "preparing"].includes(o.status)
+  );
+  const hasBillable = orders.some((o) => o.status !== "cancelled");
   const tableTotal = orders
     .filter((o) => o.status !== "cancelled")
     .reduce((sum, o) => sum + orderTotal(o), 0);
@@ -113,7 +119,10 @@ async function OrdersContent() {
           <ArrowLeft aria-hidden className="size-4" />
           Menu
         </Link>
-        <span className="text-sm text-muted">Table {session.tableNumber}</span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted">Table {session.tableNumber}</span>
+          <CallWaiterButton />
+        </div>
       </header>
 
       <h1 className="mt-2 font-display text-3xl text-brand">Your orders</h1>
@@ -195,7 +204,16 @@ async function OrdersContent() {
           bill.
         </p>
       )}
-
+      {session.status === "paying" ? (
+        <Link
+          href="/bill"
+          className="mt-6 flex min-h-[var(--tap-min)] items-center justify-center rounded-btn bg-brand font-medium text-brand-fg"
+        >
+          View bill
+        </Link>
+      ) : hasBillable ? (
+        <RequestBillButton disabled={inProgress} />
+      ) : null}
       <Link
         href="/menu"
         className="mt-6 flex min-h-[var(--tap-min)] items-center justify-center rounded-btn border border-line bg-raised"

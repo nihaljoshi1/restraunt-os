@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentSession } from "@/lib/session";
 import { brand } from "@/lib/brand";
 import { MenuView, type MenuCategory } from "@/components/menu/MenuView";
+import { CallWaiterButton } from "@/components/customer/CallWaiterButton";
 
 export const metadata: Metadata = {
   title: "Menu",
@@ -83,7 +84,7 @@ async function MenuContent() {
     <>
       <header className="flex items-center justify-between px-6 py-2">
         <span className="font-display text-xl text-brand">{brand.name}</span>
-        <div className="flex items-center gap-4 text-sm">
+        <div className="flex items-center gap-3 text-sm">
           <Link
             href="/orders"
             className="inline-flex min-h-[var(--tap-min)] items-center underline underline-offset-4"
@@ -91,6 +92,7 @@ async function MenuContent() {
             My orders
           </Link>
           <span className="text-muted">Table {session.tableNumber}</span>
+          <CallWaiterButton />
         </div>
       </header>
 

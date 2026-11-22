@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { getCurrentSession } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { rateLimit } from "@/lib/rate-limit";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -95,6 +96,8 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
   if (!parsed.success) return fail("INVALID_INPUT");
 
   const session = await getCurrentSession();
+  const limit = await rateLimit("place-order", 60, 600);
+  if (!limit.allowed) return fail("RATE_LIMITED");
   if (!session) return fail("SESSION_INVALID");
 
   const db = createAdminClient();

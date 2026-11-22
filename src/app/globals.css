@@ -63,3 +63,42 @@ body {
 html {
   scroll-padding-top: 9rem;
 }
+
+/* Simulated payment checkout: light, neutral indigo, deliberately not any real gateway's palette */
+[data-surface="checkout"] {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-raised: #f0f2f5;
+  --text: #111827;
+  --muted: #5b6472;
+  --border: #e1e5eb;
+  --brand: #4338ca;
+  --brand-fg: #ffffff;
+  --r-card: 16px;
+  --r-btn: 12px;
+  --tap-min: 52px;
+}
+
+@keyframes checkout-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-pop {
+  animation: checkout-pop 0.5s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop {
+    animation: none;
+  }
+}

@@ -16,10 +16,10 @@ function subscribeOnline(callback: () => void) {
   };
 }
 
-export function useKitchenRealtime(): {
-  state: ConnectionState;
-  online: boolean;
-} {
+export function useStaffRealtime(
+  channelName: string,
+  tables: readonly string[]
+): { state: ConnectionState; online: boolean } {
   const router = useRouter();
   const online = useSyncExternalStore(
     subscribeOnline,
@@ -28,6 +28,7 @@ export function useKitchenRealtime(): {
   );
   const [subscribed, setSubscribed] = useState(false);
   const wasOnline = useRef(true);
+  const tableKey = tables.join(",");
 
   // Refetch as soon as the connection comes back.
   useEffect(() => {
@@ -41,7 +42,6 @@ export function useKitchenRealtime(): {
     let timer: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
 
-    // Debounce bursts of changes into a single refresh.
     const refresh = () => {
       if (timer) return;
       timer = setTimeout(() => {
@@ -57,23 +57,19 @@ export function useKitchenRealtime(): {
       if (cancelled) return;
       if (data.session) supabase.realtime.setAuth(data.session.access_token);
 
-      channel = supabase
-        .channel("kitchen-board")
-        .on(
+      let builder = supabase.channel(channelName);
+      for (const table of tableKey.split(",")) {
+        builder = builder.on(
           "postgres_changes",
-          { event: "*", schema: "public", table: "orders" },
+          { event: "*", schema: "public", table },
           refresh
-        )
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "order_items" },
-          refresh
-        )
-        .subscribe((status) => {
-          setSubscribed(status === "SUBSCRIBED");
-          // Catch anything missed while the connection was down.
-          if (status === "SUBSCRIBED") refresh();
-        });
+        );
+      }
+
+      channel = builder.subscribe((status) => {
+        setSubscribed(status === "SUBSCRIBED");
+        if (status === "SUBSCRIBED") refresh();
+      });
     })();
 
     return () => {
@@ -81,7 +77,7 @@ export function useKitchenRealtime(): {
       if (timer) clearTimeout(timer);
       if (channel) supabase.removeChannel(channel);
     };
-  }, [router]);
+  }, [router, channelName, tableKey]);
 
   const state: ConnectionState = !online
     ? "offline"

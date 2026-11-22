@@ -1,0 +1,34 @@
+in the IP normally add to cart button is not wokring but in localhost it working. so fix that and also these issues:
+
+PS D:\RESTRAUNT SaaS\restaurant-os> npm run lint
+
+> restaurant-os@0.1.0 lint
+> eslint
+
+
+D:\RESTRAUNT SaaS\restaurant-os\src\components\pay\DemoCheckout.tsx
+  134:19  warning  The attribute aria-disabled is not supported by the role listitem. This role is implicit on the element li  jsx-a11y/role-supports-aria-props
+
+✖ 1 problem (0 errors, 1 warning)
+
+PS D:\RESTRAUNT SaaS\restaurant-os> npm run build              
+
+> restaurant-os@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 332ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 23.7s
+  Running TypeScript ...
+src/app/(staff)/waiter/actions.ts(30,44): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/app/(staff)/waiter/actions.ts(67,44): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/app/(staff)/waiter/actions.ts(101,44): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+Failed to type check.

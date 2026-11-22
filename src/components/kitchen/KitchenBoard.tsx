@@ -2,14 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Loader,
-  MessageSquare,
-  Volume2,
-  VolumeX,
-  Wifi,
-  WifiOff,
-} from "lucide-react";
+import { MessageSquare, Volume2, VolumeX, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Timer } from "@/components/ui/Timer";
@@ -23,10 +16,8 @@ import {
   AvailabilityPanel,
   type AvailabilityItem,
 } from "@/components/kitchen/AvailabilityPanel";
-import {
-  useKitchenRealtime,
-  type ConnectionState,
-} from "@/components/kitchen/useKitchenRealtime";
+import { ConnectionPill } from "@/components/staff/ConnectionPill";
+import { useStaffRealtime } from "@/components/staff/useStaffRealtime";
 import { playChime } from "@/components/kitchen/sound";
 
 export type KitchenOrder = {
@@ -43,35 +34,6 @@ export type KitchenOrder = {
 
 type Column = "new" | "preparing" | "ready";
 
-function ConnectionPill({ state }: { state: ConnectionState }) {
-  const config = {
-    live: { label: "Live", Icon: Wifi, cls: "border-s-ready/60 text-s-ready" },
-    connecting: {
-      label: "Connecting",
-      Icon: Loader,
-      cls: "border-s-preparing/60 text-s-preparing",
-    },
-    offline: {
-      label: "Offline",
-      Icon: WifiOff,
-      cls: "border-s-late/60 text-s-late",
-    },
-  }[state];
-  const Icon = config.Icon;
-
-  return (
-    <span
-      role="status"
-      className={cn(
-        "inline-flex min-h-[var(--tap-min)] items-center gap-2 rounded-full border px-4 font-medium",
-        config.cls
-      )}
-    >
-      <Icon aria-hidden className="size-5" />
-      {config.label}
-    </span>
-  );
-}
 
 function OrderCard({
   order,
@@ -254,7 +216,7 @@ export function KitchenBoard({
   orders: KitchenOrder[];
   menuItems: AvailabilityItem[];
 }) {
-  const { state, online } = useKitchenRealtime();
+  const { state, online } = useStaffRealtime("kitchen-board", ["orders", "order_items"]);
   const [soundOn, setSoundOn] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [offsetMs, setOffsetMs] = useState(0);

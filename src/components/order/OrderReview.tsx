@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { useCart } from "@/components/cart/CartProvider";
 import { formatPrice } from "@/lib/format";
 import { placeOrder } from "@/app/(customer)/(ordering)/order/actions";
+import { CallWaiterButton } from "@/components/customer/CallWaiterButton";
 
 function newRequestId(): string {
   const bytes = new Uint8Array(16);
@@ -95,7 +96,10 @@ export function OrderReview() {
         <ArrowLeft aria-hidden className="size-4" />
         Menu
       </Link>
-      <span className="text-sm text-muted">Table {tableNumber}</span>
+      <div className="flex items-center gap-3">
+        <span className="text-sm text-muted">Table {tableNumber}</span>
+        <CallWaiterButton />
+      </div>
     </header>
   );
 

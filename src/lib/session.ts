@@ -154,3 +154,61 @@ export const getCurrentSession = cache(
     };
   }
 );
+
+async function readSessionCookie(): Promise<string | null> {
+  const store = await cookies();
+  const raw = store.get(COOKIE_NAME)?.value;
+  if (!raw) return null;
+
+  const dot = raw.indexOf(".");
+  if (dot < 1) return null;
+
+  const sessionId = raw.slice(0, dot);
+  const signature = raw.slice(dot + 1);
+  if (!UUID_RE.test(sessionId)) return null;
+  if (!verifySignature(`session:${sessionId}`, signature)) return null;
+  return sessionId;
+}
+
+export type BillSession = {
+  sessionId: string;
+  tableNumber: number;
+  status: "open" | "paying" | "closed";
+};
+
+// Like getCurrentSession, but a session closed within the last 30 minutes is
+// still returned so the customer sees "Payment received" after staff confirm.
+export const getSessionForBill = cache(
+  async (): Promise<BillSession | null> => {
+    const sessionId = await readSessionCookie();
+    if (!sessionId) return null;
+
+    const db = createAdminClient();
+    const { data, error } = await db
+      .from("table_sessions")
+      .select("id, status, expires_at, closed_at, dining_tables(table_number)")
+      .eq("id", sessionId)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) return null;
+
+    const table = Array.isArray(data.dining_tables)
+      ? data.dining_tables[0]
+      : data.dining_tables;
+    if (!table) return null;
+
+    if (data.status === "closed") {
+      const closedAt = data.closed_at ? new Date(data.closed_at).getTime() : 0;
+      if (Date.now() - closedAt > 30 * 60 * 1000) return null;
+    } else if (new Date(data.expires_at) <= new Date()) {
+      return null;
+    }
+
+    return {
+      sessionId: data.id,
+      tableNumber: table.table_number,
+      status: data.status,
+    };
+  }
+);

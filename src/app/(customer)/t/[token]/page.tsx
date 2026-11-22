@@ -11,6 +11,11 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+type Props = {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ error?: string }>;
+};
+
 function Shell({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
@@ -22,8 +27,9 @@ function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-async function Landing({ params }: { params: Promise<{ token: string }> }) {
+async function Landing({ params, searchParams }: Props) {
   const { token } = await params;
+  const { error } = await searchParams;
   const parsed = verifyQrToken(token);
   const table = parsed
     ? await findActiveTable(parsed.tableNumber, parsed.version)
@@ -44,6 +50,17 @@ async function Landing({ params }: { params: Promise<{ token: string }> }) {
       <p className="mt-1 font-display text-6xl text-brand">
         Table {table.table_number}
       </p>
+
+      {error === "busy" && (
+        <p
+          role="alert"
+          className="mt-6 rounded-btn border border-s-late/50 bg-s-late/10 p-3 text-sm"
+        >
+          Too many people are trying to connect right now. Please wait a minute
+          and try again, or ask a waiter.
+        </p>
+      )}
+
       <form action={startSession.bind(null, token)} className="mt-10 w-full">
         <Button type="submit" size="lg" className="w-full">
           View menu and order
@@ -53,14 +70,16 @@ async function Landing({ params }: { params: Promise<{ token: string }> }) {
   );
 }
 
-export default function Page({
-  params,
-}: {
-  params: Promise<{ token: string }>;
-}) {
+export default function Page(props: Props) {
   return (
-    <Suspense fallback={<Shell><p className="text-muted">Loading...</p></Shell>}>
-      <Landing params={params} />
+    <Suspense
+      fallback={
+        <Shell>
+          <p className="text-muted">Loading...</p>
+        </Shell>
+      }
+    >
+      <Landing {...props} />
     </Suspense>
   );
 }
