@@ -7,6 +7,7 @@ import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { MenuItemCard } from "@/components/ui/MenuItemCard";
 import { saveMenuItem } from "@/app/(staff)/admin/menu/actions";
+import { ImageField } from "@/components/admin/ImageField";
 
 type Level = "none" | "contains" | "may_contain";
 
@@ -18,6 +19,7 @@ export type FormInitial = {
   categoryId: string;
   name: string;
   description: string;
+  imageUrl: string | null;
   priceRupees: string;
   isVeg: boolean;
   prepMinutes: string;
@@ -61,6 +63,7 @@ export function MenuItemForm({
   const [categoryId, setCategoryId] = useState(initial.categoryId);
   const [name, setName] = useState(initial.name);
   const [description, setDescription] = useState(initial.description);
+  const [imageUrl, setImageUrl] = useState<string | null>(initial.imageUrl);
   const [priceRupees, setPriceRupees] = useState(initial.priceRupees);
   const [isVeg, setIsVeg] = useState(initial.isVeg);
   const [prepMinutes, setPrepMinutes] = useState(initial.prepMinutes);
@@ -91,6 +94,7 @@ export function MenuItemForm({
           categoryId,
           name,
           description,
+          imageUrl,
           priceRupees,
           isVeg,
           prepMinutes: Number(prepMinutes),
@@ -157,6 +161,8 @@ export function MenuItemForm({
             className="mt-1 w-full rounded-btn border border-line bg-canvas p-3"
           />
         </label>
+
+        <ImageField value={imageUrl} onChange={setImageUrl} />
 
         <div className="grid grid-cols-2 gap-4">
           <label className="block">
@@ -318,7 +324,7 @@ export function MenuItemForm({
             name={name.trim() || "Item name"}
             description={description.trim() || "Description"}
             pricePaise={parsedPrice}
-            imageUrl={null}
+            imageUrl={imageUrl}
             isVeg={isVeg}
             isAvailable={isAvailable}
             prepMinutes={Number(prepMinutes) || 15}

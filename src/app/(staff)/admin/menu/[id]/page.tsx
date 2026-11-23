@@ -22,6 +22,7 @@ type ItemRow = {
   category_id: string;
   name: string;
   description: string;
+  image_url: string | null;
   price_paise: number;
   ingredients: string[];
   is_veg: boolean;
@@ -72,6 +73,7 @@ async function EditContent({ params }: { params: Promise<{ id: string }> }) {
       categoryId: categories[0].id,
       name: "",
       description: "",
+      imageUrl: null,
       priceRupees: "",
       isVeg: true,
       prepMinutes: "15",
@@ -86,7 +88,7 @@ async function EditContent({ params }: { params: Promise<{ id: string }> }) {
     const { data } = await supabase
       .from("menu_items")
       .select(
-        `id, category_id, name, description, price_paise, ingredients, is_veg,
+        `id, category_id, name, description, price_paise, image_url, ingredients, is_veg,
          allergens_confirmed, is_available, is_active, prep_minutes, sort_order,
          menu_item_allergens ( allergen_id, level )`
       )
@@ -102,6 +104,7 @@ async function EditContent({ params }: { params: Promise<{ id: string }> }) {
       name: item.name,
       description: item.description,
       priceRupees: rupees(item.price_paise),
+      imageUrl: item.image_url,
       isVeg: item.is_veg,
       prepMinutes: String(item.prep_minutes),
       ingredients: item.ingredients.join(", "),

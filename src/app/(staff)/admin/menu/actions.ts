@@ -1,11 +1,24 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { getStaff } from "@/lib/staff";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const BUCKET = "menu-images";
+const MAX_IMAGE_BYTES = 1_000_000;
+function publicPrefix(): string {
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/`;
+}
+// Only an image from our own bucket, in the exact shape we generate
+function isValidImageUrl(url: string): boolean {
+  const prefix = publicPrefix();
+  if (!url.startsWith(prefix)) return false;
+  return /^items\/[0-9a-f-]{36}\.jpg$/i.test(url.slice(prefix.length));
+}
 
 export type SaveResult =
   | { ok: true; id: string }
@@ -16,6 +29,7 @@ const ItemSchema = z.object({
   categoryId: z.string().regex(UUID_RE, "Choose a category"),
   name: z.string().trim().min(1, "Name is required").max(80, "Name is too long"),
   description: z.string().trim().max(400, "Description is too long"),
+  imageUrl: z.string().nullable(),
   priceRupees: z
     .string()
     .trim()
@@ -58,6 +72,9 @@ export async function saveMenuItem(raw: unknown): Promise<SaveResult> {
   }
 
   const d = parsed.data;
+  if (d.imageUrl !== null && !isValidImageUrl(d.imageUrl)) {
+    return { ok: false, message: "That photo is not valid. Upload it again." };
+  }
   const pricePaise = Math.round(parseFloat(d.priceRupees) * 100);
   if (pricePaise <= 0) return { ok: false, message: "Price must be above zero" };
 
@@ -77,6 +94,7 @@ export async function saveMenuItem(raw: unknown): Promise<SaveResult> {
       category_id: d.categoryId,
       name: d.name,
       description: d.description,
+      image_url: d.imageUrl,
       price_paise: pricePaise,
       ingredients,
       is_veg: d.isVeg,
@@ -174,4 +192,37 @@ export async function saveCategory(raw: unknown): Promise<SaveResult> {
   }
 
   return { ok: false, message: "Something went wrong. Try again." };
+}
+
+export type UploadPrep =
+  | { ok: true; path: string; token: string; publicUrl: string }
+  | { ok: false; message: string };
+
+export async function createImageUpload(size: number): Promise<UploadPrep> {
+  const staff = await getStaff();
+  if (!staff || staff.role !== "owner") {
+    return { ok: false, message: "Only the owner can do that." };
+  }
+
+  if (!Number.isInteger(size) || size <= 0 || size > MAX_IMAGE_BYTES) {
+    return { ok: false, message: "The photo is too large. Try a smaller image." };
+  }
+
+  const path = `items/${randomUUID()}.jpg`;
+  const db = createAdminClient();
+  const { data, error } = await db.storage
+    .from(BUCKET)
+    .createSignedUploadUrl(path);
+
+  if (error || !data) {
+    console.error("createSignedUploadUrl failed", error);
+    return { ok: false, message: "Could not start the upload. Try again." };
+  }
+
+  return {
+    ok: true,
+    path,
+    token: data.token,
+    publicUrl: `${publicPrefix()}${path}`,
+  };
 }
