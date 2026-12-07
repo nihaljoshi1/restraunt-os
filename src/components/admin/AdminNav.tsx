@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/kitchen", label: "Kitchen" },
   { href: "/waiter", label: "Waiter" },
   { href: "/admin/menu", label: "Menu" },
+  { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/tables", label: "Tables and QR" },
 ];
 

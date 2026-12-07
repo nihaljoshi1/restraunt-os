@@ -1,5 +1,8 @@
 # Restart notes
 
+## Live URL
+https://restraunt-os-ten.vercel.app/
+
 ## Run it
 - `npm run dev`, then open http://localhost:3000
 - Testing on a phone: open the app through the PC's LAN address
